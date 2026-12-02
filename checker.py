@@ -1,5 +1,5 @@
 """
-Barvanja povezav z bogatim sosedom: osnovne funkcije.
+Barvanja povezav z bogatim sosedom: preverjevalnik in pomožne funkcije.
 
 Definicije:
   - Barvanje povezav je pravilno, če imata povezavi s skupnim vozliščem
@@ -15,6 +15,7 @@ Dogovori:
   - Barvanje je slovar {povezava: barva}. Povezavo lahko zapišemo
     kot (u, v) ali (v, u).
 """
+
 
 
 def edge_key(u, v):
@@ -77,3 +78,12 @@ def is_rn_coloring(edges, coloring):
             return False, f"povezava {tuple(e)} nima bogate sosednje povezave"
 
     return True, "ok"
+
+
+def max_degree(edges):
+    """Največja stopnja grafa, podanega s seznamom povezav."""
+    deg = {}
+    for u, v in edges:
+        deg[u] = deg.get(u, 0) + 1
+        deg[v] = deg.get(v, 0) + 1
+    return max(deg.values(), default=0)
