@@ -6,3 +6,6 @@ __pycache__/
 
 # macOS
 .DS_Store
+
+# Logi iskanja
+results/small/logs/

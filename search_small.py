@@ -31,7 +31,7 @@ from checker import is_rn_coloring
 from rn_sat import rn_sat
 
 OUT_DIR = os.path.join("results", "small")
-PROGRESS_EVERY = 10000
+PROGRESS_SECONDS = 30   # kako pogosto izpišemo napredek (v sekundah)
 
 
 def find_geng():
@@ -43,11 +43,46 @@ def find_geng():
     sys.exit("Programa geng ni mogoče najti. Ali je okolje aktivirano?")
 
 
-def graphs_from_geng(D, n, part):
-    """Vrača grafe (kot niz graph6) vseh povezanih grafov na n vozliščih z Δ ≤ D."""
+def geng_command(D, n, part, count_only=False):
+    """Ukaz za geng: povezani grafi na n vozliščih z Δ ≤ D (po želji le en del)."""
     cmd = [find_geng(), "-c", "-q", f"-D{D}", str(n)]
+    if count_only:
+        cmd.insert(1, "-u")
     if part:
         cmd.append(part)
+    return cmd
+
+
+def count_graphs(D, n, part):
+    """Hitro prešteje grafe, ki jih bo geng generiral (za oceno preostalega časa)."""
+    cmd = geng_command(D, n, part, count_only=True)
+    cmd.remove("-q")
+    out = subprocess.run(cmd, capture_output=True, text=True).stderr
+    for word_before, word in zip(out.split(), out.split()[1:]):
+        if word == "graphs":
+            return int(word_before)
+    return None
+
+
+def fmt_time(seconds):
+    """Čas v obliki h:mm:ss."""
+    seconds = int(seconds)
+    return f"{seconds // 3600}:{seconds % 3600 // 60:02d}:{seconds % 60:02d}"
+
+
+def progress_line(generated, total, checked, elapsed):
+    """Vrstica z napredkom in oceno preostalega časa."""
+    if not total:
+        return f"   preverjenih {checked}, čas {fmt_time(elapsed)}"
+    share = generated / total
+    remaining = elapsed * (1 - share) / share
+    return (f"   {100 * share:.1f} % ({generated} / {total}), preverjenih {checked}, "
+            f"čas {fmt_time(elapsed)}, še približno {fmt_time(remaining)}")
+
+
+def graphs_from_geng(D, n, part):
+    """Vrača grafe (kot niz graph6) vseh povezanih grafov na n vozliščih z Δ ≤ D."""
+    cmd = geng_command(D, n, part)
     with subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True) as proc:
         for line in proc.stdout:
             yield line.strip()
@@ -86,8 +121,10 @@ def main():
     counter_file = os.path.join(OUT_DIR, f"{tag}_protiprimeri.g6")
     summary_file = os.path.join(OUT_DIR, f"{tag}_povzetek.csv")
 
-    print(f"----- START ----- Δ = {D}, n = {n}, del: {part or 'vse'}", flush=True)
-    start = time.time()
+    total = count_graphs(D, n, part)
+    print(f"----- START ----- Δ = {D}, n = {n}, del: {part or 'vse'}, "
+          f"grafov za pregled: {total}", flush=True)
+    start = last_report = time.time()
     generated = checked = below = at_bound = counterexamples = 0
 
     with open(bound_file, "w") as fb:
@@ -114,8 +151,10 @@ def main():
                     fc.write(f"{g6}  # {status}\n")
                 print(f"!!! PROTIPRIMER: {g6} ({status})", flush=True)
 
-            if checked % PROGRESS_EVERY == 0:
-                print(f"   preverjenih {checked} grafov, {time.time() - start:.0f} s", flush=True)
+            now = time.time()
+            if now - last_report >= PROGRESS_SECONDS:
+                last_report = now
+                print(progress_line(generated, total, checked, now - start), flush=True)
 
     elapsed = time.time() - start
     with open(summary_file, "w") as fs:
