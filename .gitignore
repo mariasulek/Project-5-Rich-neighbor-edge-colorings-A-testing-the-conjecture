@@ -9,3 +9,6 @@ __pycache__/
 
 # Logi iskanja
 results/small/logs/
+
+# Seznami grafov (ostanejo lokalno, v repozitoriju so le povzetki)
+results/small/*.g6
