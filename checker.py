@@ -1,5 +1,5 @@
 """
-Barvanja povezav z bogatim sosedom: preverjevalnik in pomožne funkcije.
+Barvanja povezav z bogatim sosedom: checker in pomožne funkcije.
 
 Definicije:
   - Barvanje povezav je pravilno, če imata povezavi s skupnim vozliščem

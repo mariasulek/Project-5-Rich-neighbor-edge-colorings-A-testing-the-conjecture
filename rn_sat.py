@@ -80,7 +80,7 @@ def chi_rn(edges, method=rn_sat):
     Najmanjše število barv barvanja z bogatim sosedom, χ'_rn.
 
     Preizkuša k = Δ, Δ+1, ... in vrne (k, barvanje). Vsako najdeno barvanje
-    dodatno preveri z neodvisnim preverjevalnikom.
+    dodatno preveri neodvisni checker.
     """
     k = max_degree(edges)
     while True:
