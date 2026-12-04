@@ -29,8 +29,9 @@ import sys
 import time
 from datetime import datetime, timedelta
 
-STATE_DIR = os.path.join("results", "small", "state")
+STATE_DIRS = [os.path.join("results", "small", "state"), os.path.join("results", "large", "state")]
 SUMMARY_GLOB = os.path.join("results", "small", "*_povzetek.csv")
+LARGE_GLOB = os.path.join("results", "large", "*.csv")
 REFRESH_SECONDS = 2
 
 
@@ -55,13 +56,16 @@ def load_jobs():
     """Vsi procesi z dejanskim stanjem in oceno časa."""
     jobs = []
     now = time.time()
-    for path in glob.glob(os.path.join(STATE_DIR, "*.json")):
+    paths = [p for d in STATE_DIRS for p in glob.glob(os.path.join(d, "*.json"))]
+    for path in paths:
         try:
             with open(path) as f:
                 s = json.load(f)
         except (json.JSONDecodeError, OSError):
             continue                      # datoteka se ravno zapisuje
         live = process_status(s.get("pid"))
+        if live is None and s["status"] == "teče" and now - s.get("updated", 0) < 30:
+            live = "teče"                 # proces ni viden (drug računalnik), a se sproti zapisuje
         if s["status"] == "končano":
             s["view"] = "končano"
         elif live:
@@ -121,8 +125,26 @@ def fmt_time(seconds):
 
 
 def job_name(j):
-    part = "" if j["part"] == "vse" else f"  del {j['part']}"
-    return f"Δ={j['D']} n={j['n']}{part}"
+    if j.get("kind") == "large":
+        return f"{j['mode']} Δ={j['D']} n={j['n']}"
+    if j["part"] == "vse":
+        return f"Δ={j['D']} n={j['n']}"
+    i, total = j["part"].split("/")                 # geng šteje dele od 0, prikažemo od 1
+    return f"Δ={j['D']} n={j['n']}  del {int(i) + 1}/{total}"
+
+
+def large_summary():
+    """Skupni povzetek hevrističnega iskanja iz results/large/*.csv."""
+    tested = heuristic = sat = counter = 0
+    for path in glob.glob(LARGE_GLOB):
+        with open(path, encoding="utf-8") as f:
+            for row in f.read().splitlines()[1:]:
+                result = row.split(",")[4]
+                tested += 1
+                heuristic += result == "hevristika"
+                sat += result == "sat"
+                counter += result.startswith("protiprimer")
+    return tested, heuristic, sat, counter
 
 
 def build(jobs, cases, selected, width, message):
@@ -172,7 +194,7 @@ def build(jobs, cases, selected, width, message):
     lines.append([(" Končani primeri", "title"),
                   (f"   protiprimerov: {total_counter}", "good" if total_counter == 0 else "bad")])
     lines.append([(f"   {'Δ':>2} {'n':>3}  {'grafov':>11} {'pod mejo':>11} {'na meji':>10} "
-                   f"{'delež na meji':>14} {'čas':>9}", "dim")])
+                   f"{'delež na meji':>14} {'čas CPU':>9}", "dim")])
     for (D, n), c in sorted(cases.items()):
         complete = c["done"] >= c["parts"]
         share = 100 * c["at"] / c["checked"] if c["checked"] else 0.0
@@ -180,6 +202,13 @@ def build(jobs, cases, selected, width, message):
         lines.append([(f"   {D:>2} {n:>3}  {c['checked']:>11,} {c['below']:>11,} {c['at']:>10,} "
                        f"{share:>13.1f} % {fmt_time(c['time']):>9}".replace(",", "."),
                        "" if complete else "dim"), (note, "warn")])
+
+    tested, heuristic, sat, large_counter = large_summary()
+    if tested:
+        lines.append([("─" * width, "dim")])
+        lines.append([(" Večji grafi (hevristično)", "title"),
+                      (f"   preizkušenih: {tested}   hevristika: {heuristic}   le SAT: {sat}   ", ""),
+                      (f"protiprimerov: {large_counter}", "good" if large_counter == 0 else "bad")])
 
     lines.append([("─" * width, "dim")])
     lines.append([(" ↑↓ izbira   p zaustavi/nadaljuj   a zaustavi vse   c nadaljuj vse   "
@@ -309,8 +338,6 @@ def main():
         lines, _ = build(load_jobs(), finished_cases(), -1, 100, "")
         print("\n".join("".join(text for text, _ in parts) for parts in lines))
         return
-    if not os.path.isdir(STATE_DIR):
-        print("Mape results/small/state/ še ni. Ali je iskanje že zagnano?")
     curses.wrapper(run)
 
 
