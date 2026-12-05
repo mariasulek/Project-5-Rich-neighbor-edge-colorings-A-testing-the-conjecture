@@ -41,6 +41,7 @@ ANNEAL_STEPS = 20000      # najmanj korakov ohlajanja pri preizkusu enega grafa
 STEPS_PER_EDGE = 300      # pri večjih grafih: koraki = 300 × število povezav
 CLIMB_RUNS = 4            # kratki zagoni ohlajanja za oceno težavnosti pri plezanju
 CLIMB_STEPS = 3000
+CLIMB_STUCK = 50          # po toliko zavrnjenih spremembah začnemo plezati znova
 
 stop_requested = False
 
@@ -295,6 +296,8 @@ def main():
     start = last_save = time.time()
     current = None                                   # trenutni graf pri plezanju
     current_hardness = -1.0
+    stuck = 0                                        # zaporedne zavrnjene spremembe
+    seen = set()                                     # pri plezanju vsak graf preizkusimo le enkrat
     with open(out_file, "a") as out:
         if new_file:
             out.write("graph6,n,m,smer,izid,čas_s,težavnost,datum\n")
@@ -304,18 +307,25 @@ def main():
             elif mode == "skoraj_reg":
                 G, h = almost_regular_graph(D, n, rng), ""
             else:
-                if current is None or rng.random() < 0.02:      # občasno začnemo znova
-                    current = almost_regular_graph(D, n, rng)
+                if current is None or stuck >= CLIMB_STUCK or rng.random() < 0.02:
+                    current = almost_regular_graph(D, n, rng)   # začnemo znova
                     current_hardness = hardness(current, D, rng)
+                    stuck = 0
                 candidate = neighbour_graph(current, D, rng)
                 cand_hardness = hardness(candidate, D, rng)
                 if cand_hardness >= current_hardness:
-                    current, current_hardness = candidate, cand_hardness
+                    current, current_hardness, stuck = candidate, cand_hardness, 0
+                else:
+                    stuck += 1
                 G, h = current, f"{current_hardness:.2f}"
                 state["hardest"] = max(state["hardest"], current_hardness)
 
-            result, seconds = test_graph(G, D, rng)
             g6 = nx.to_graph6_bytes(G, header=False).decode().strip()
+            if mode == "plezanje":
+                if g6 in seen:
+                    continue
+                seen.add(g6)
+            result, seconds = test_graph(G, D, rng)
             state["tested"] += 1
             if result == "hevristika":
                 state["heuristic"] += 1
