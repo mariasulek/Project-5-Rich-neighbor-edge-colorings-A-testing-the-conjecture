@@ -1,5 +1,5 @@
 #!/bin/bash
-# Zažene sistematično iskanje za dani Δ in n, razdeljeno na več delov.
+# Zažene izčrpno iskanje za dani Δ in n, razdeljeno na več delov.
 #
 # Uporaba (v mapi repozitorija, z aktiviranim okoljem):
 #   ./run_parts.sh 3 17 10      # Δ = 3, n = 17, vseh 10 delov hkrati

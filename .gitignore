@@ -16,5 +16,7 @@ results/small/*.g6
 # Stanje procesov (za nadzorno ploščo in nadaljevanje)
 results/small/state/
 
-# Hevristično iskanje: surovi rezultati, logi in stanje ostanejo lokalno
-results/large/
+# Hevristično iskanje: v repozitoriju so le povzetki,
+# surovi rezultati, logi in stanje ostanejo lokalno
+results/large/*
+!results/large/*_povzetek.csv

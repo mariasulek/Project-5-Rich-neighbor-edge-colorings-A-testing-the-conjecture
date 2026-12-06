@@ -1,8 +1,10 @@
 """
-Nadzorna plošča za sistematično iskanje.
+Nadzorna plošča za iskanje.
 
-Prikazuje vse procese (iz results/small/state/) z napredkom in oceno preostalega časa
-ter omogoča zaustavitev, nadaljevanje in ustavitev posameznih ali vseh procesov.
+Prikazuje vse procese (iz results/small/state/ in results/large/state/) z napredkom
+in oceno preostalega časa ter omogoča zaustavitev, nadaljevanje in ustavitev
+posameznih ali vseh procesov. Spodaj sta povzetka končanih primerov izčrpnega
+iskanja in hevrističnega iskanja na večjih grafih.
 
 Uporaba (v mapi repozitorija, v ločenem zavihku terminala):
   python dashboard.py          # interaktivna plošča
@@ -31,7 +33,7 @@ from datetime import datetime, timedelta
 
 STATE_DIRS = [os.path.join("results", "small", "state"), os.path.join("results", "large", "state")]
 SUMMARY_GLOB = os.path.join("results", "small", "*_povzetek.csv")
-LARGE_GLOB = os.path.join("results", "large", "*.csv")
+LARGE_SUMMARY_GLOB = os.path.join("results", "large", "*_povzetek.csv")
 REFRESH_SECONDS = 2
 
 
@@ -134,16 +136,22 @@ def job_name(j):
 
 
 def large_summary():
-    """Skupni povzetek hevrističnega iskanja iz results/large/*.csv."""
+    """Skupni povzetek hevrističnega iskanja: zapisani povzetki in procesi, ki še tečejo."""
     tested = heuristic = sat = counter = 0
-    for path in glob.glob(LARGE_GLOB):
+    for path in glob.glob(LARGE_SUMMARY_GLOB):
         with open(path, encoding="utf-8") as f:
-            for row in f.read().splitlines()[1:]:
-                result = row.split(",")[4]
-                tested += 1
-                heuristic += result == "hevristika"
-                sat += result == "sat"
-                counter += result.startswith("protiprimer")
+            row = f.read().splitlines()[1].split(",")
+        tested, heuristic = tested + int(row[4]), heuristic + int(row[6])
+        sat, counter = sat + int(row[7]), counter + int(row[8])
+    for path in glob.glob(os.path.join(STATE_DIRS[1], "*.json")):
+        try:
+            with open(path, encoding="utf-8") as f:
+                s = json.load(f)
+        except (OSError, ValueError):
+            continue
+        if s.get("status") == "teče":
+            tested, heuristic = tested + s["tested"], heuristic + s["heuristic"]
+            sat, counter = sat + s["sat"], counter + s["counter"]
     return tested, heuristic, sat, counter
 
 
@@ -155,7 +163,7 @@ def build(jobs, cases, selected, width, message):
     paused = sum(j["view"] == "zaustavljeno" for j in jobs)
     stopped = sum(j["view"] == "ustavljeno" for j in jobs)
 
-    header = f" Iskanje · nadzorna plošča"
+    header = " Iskanje · nadzorna plošča"
     right = f"{now:%H:%M:%S} "
     lines.append([(header, "title"), (" " * max(width - len(header) - len(right), 1), ""), (right, "dim")])
     summary = f" tečejo: {running}   zaustavljeni: {paused}   ustavljeni: {stopped}"
@@ -207,7 +215,8 @@ def build(jobs, cases, selected, width, message):
     if tested:
         lines.append([("─" * width, "dim")])
         lines.append([(" Večji grafi (hevristično)", "title"),
-                      (f"   preizkušenih: {tested}   hevristika: {heuristic}   le SAT: {sat}   ", ""),
+                      (f"   preizkušenih: {tested:,}   hevristika: {heuristic:,}   le SAT: {sat:,}   "
+                       .replace(",", "."), ""),
                       (f"protiprimerov: {large_counter}", "good" if large_counter == 0 else "bad")])
 
     lines.append([("─" * width, "dim")])

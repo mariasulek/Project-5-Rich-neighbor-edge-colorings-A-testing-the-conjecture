@@ -10,12 +10,12 @@ Definicije:
 
 Dogovori:
   - Graf podamo kot seznam povezav, npr. [(0, 1), (1, 2), (2, 0)].
-    Iz grafa G v okolju Sage ga dobimo z G.edges(labels=False).
-    Tako datoteka deluje tudi brez okolja Sage, v navadnem Pythonu.
+    Iz grafa G v okolju Sage ga dobimo z G.edges(labels=False),
+    v knjižnici networkx pa z list(G.edges()). Datoteka tako deluje
+    tudi brez okolja Sage, v navadnem Pythonu.
   - Barvanje je slovar {povezava: barva}. Povezavo lahko zapišemo
     kot (u, v) ali (v, u).
 """
-
 
 
 def edge_key(u, v):

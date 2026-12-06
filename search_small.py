@@ -1,5 +1,5 @@
 """
-Sistematično iskanje: vsi povezani neregularni grafi z dano največjo stopnjo Δ
+Izčrpno iskanje: vsi povezani neregularni grafi z dano največjo stopnjo Δ
 in danim številom vozlišč n.
 
 Za vsak graf preverimo:
@@ -244,7 +244,7 @@ def new_state(tag, D, n, part):
 # ---------------------------------------------------------------------------
 
 def main():
-    parser = argparse.ArgumentParser(description="Sistematično iskanje za dani Δ in n.")
+    parser = argparse.ArgumentParser(description="Izčrpno iskanje za dani Δ in n.")
     parser.add_argument("D", type=int, help="največja stopnja Δ")
     parser.add_argument("n", type=int, help="število vozlišč")
     parser.add_argument("part", nargs="?", default="", help="del, npr. 3/8 (neobvezno)")
@@ -327,7 +327,7 @@ def main():
                 elif result == "proti":
                     state["counter"] += 1
                     status = confirm_with_ilp(edges, 2 * D - 1)
-                    with open(counter_file, "a") as fc:   # datoteko ustvarimo le ob protiprimeru
+                    with open(counter_file, "a", encoding="utf-8") as fc:   # datoteko ustvarimo le ob protiprimeru
                         fc.write(f"{g6}  # {status}\n")
                     print(f"!!! PROTIPRIMER: {g6} ({status})", flush=True)
 
@@ -351,7 +351,7 @@ def main():
 
     state["current_m"], state["pos"] = None, 0
     checkpoint("končano")
-    with open(summary_file, "w") as fs:
+    with open(summary_file, "w", encoding="utf-8") as fs:
         fs.write("Δ,n,del,generiranih,preverjenih,pod_mejo,na_meji,protiprimerov,čas_s,datum\n")
         fs.write(f"{D},{n},{state['part']},{state['generated']},{state['checked']},"
                  f"{state['below']},{state['at_bound']},{state['counter']},"

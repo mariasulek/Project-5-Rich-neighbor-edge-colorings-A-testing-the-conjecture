@@ -16,16 +16,23 @@ Uporaba (v mapi repozitorija, z aktiviranim okoljem):
   python search_large.py skoraj_reg 5 30 60       # smer, Δ, n, trajanje v minutah
   python search_large.py plezanje 4 20 120 --seed 7
 
-Rezultati: results/large/<smer>_D<Δ>_n<n>_s<seme>.csv (en graf v vrstici).
-Stanje procesa je v results/large/state/ in ga prikazuje nadzorna plošča.
+Rezultati (mapa results/large/):
+  <smer>_D<Δ>_n<n>_s<seme>.csv            vsi preizkušeni grafi, en graf v vrstici
+  <smer>_D<Δ>_n<n>_s<seme>_povzetek.csv   povzetek, zapiše se ob koncu procesa
+  state/                                  stanje procesov (za nadzorno ploščo)
+
+Povzetke vseh smeri lahko kadarkoli zapišemo znova:
+  python search_large.py povzetki
 """
 
 import argparse
+import csv
 import json
 import math
 import os
 import random
 import signal
+import sys
 import time
 from datetime import datetime
 
@@ -47,6 +54,7 @@ stop_requested = False
 
 
 def request_stop(signum, frame):
+    """Ob signalu za ustavitev proces zapiše stanje in povzetek ter se konča."""
     global stop_requested
     stop_requested = True
 
@@ -200,7 +208,7 @@ def neighbour_graph(G, D, rng):
             if H.has_edge(u, v):
                 continue
             H.add_edge(u, v)
-        if max(d for _, d in H.degree()) <= D and in_class(H, D):
+        if in_class(H, D):
             return H
     return G
 
@@ -244,6 +252,7 @@ def test_graph(G, D, rng):
 
 
 def confirm_with_ilp(edges, k):
+    """Neodvisno potrdi, da barvanje s k barvami ne obstaja. Potrebuje okolje Sage."""
     try:
         from rn_ilp import rn_ilp
     except ImportError:
@@ -269,7 +278,45 @@ def save_state(state, path):
     os.replace(tmp, path)
 
 
+def write_summary(csv_path):
+    """Iz datoteke z rezultati ene smeri zapiše njen povzetek (<ime>_povzetek.csv)."""
+    tag = os.path.basename(csv_path)[:-len(".csv")]
+    mode, D, n, seed = tag.rsplit("_", 3)
+    tested, heuristic, sat, counter, longest_sat, total = 0, 0, 0, 0, 0.0, 0.0
+    distinct = set()
+    with open(csv_path, encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            seconds = float(row["čas_s"])
+            tested += 1
+            distinct.add(row["graph6"])
+            total += seconds
+            if row["izid"] == "hevristika":
+                heuristic += 1
+            elif row["izid"] == "sat":
+                sat += 1
+                longest_sat = max(longest_sat, seconds)
+            else:
+                counter += 1
+    summary_path = os.path.join(os.path.dirname(csv_path), f"{tag}_povzetek.csv")
+    with open(summary_path, "w", encoding="utf-8") as f:
+        f.write("smer,Δ,n,seme,preizkušenih,različnih,hevristika,sat,protiprimerov,"
+                "najdaljši_sat_s,čas_preizkusov_s,datum\n")
+        f.write(f"{mode},{D[1:]},{n[1:]},{seed[1:]},{tested},{len(distinct)},{heuristic},{sat},"
+                f"{counter},{longest_sat:.3f},{total:.0f},{datetime.now():%Y-%m-%d}\n")
+    return summary_path
+
+
+def write_all_summaries():
+    for path in sorted(os.listdir(OUT_DIR)):
+        if path.endswith(".csv") and not path.endswith("_povzetek.csv"):
+            print(write_summary(os.path.join(OUT_DIR, path)))
+
+
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")       # šumniki in Δ tudi v logih na Windows
+    if sys.argv[1:] == ["povzetki"]:
+        write_all_summaries()
+        return
     parser = argparse.ArgumentParser(description="Hevristično iskanje na večjih grafih.")
     parser.add_argument("mode", choices=["nakljucni", "skoraj_reg", "plezanje"], help="smer iskanja")
     parser.add_argument("D", type=int, help="največja stopnja Δ")
@@ -298,7 +345,7 @@ def main():
     current_hardness = -1.0
     stuck = 0                                        # zaporedne zavrnjene spremembe
     seen = set()                                     # pri plezanju vsak graf preizkusimo le enkrat
-    with open(out_file, "a") as out:
+    with open(out_file, "a", encoding="utf-8") as out:
         if new_file:
             out.write("graph6,n,m,smer,izid,čas_s,težavnost,datum\n")
         while time.time() - start < args.minutes * 60 and not stop_requested:
@@ -353,6 +400,7 @@ def main():
     state["remaining"] = 0.0
     state["status"] = "ustavljeno" if stop_requested else "končano"
     save_state(state, state_file)
+    write_summary(out_file)
     print(f"Preizkušenih {state['tested']} grafov: hevristika uspela {state['heuristic']}, "
           f"le SAT {state['sat']}, protiprimerov {state['counter']}.", flush=True)
     print("----- END -----", flush=True)
