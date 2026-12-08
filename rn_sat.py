@@ -50,6 +50,13 @@ def rn_sat(edges, k):
             for c in range(k):
                 clauses.append([-r[e], -x[f, c], -x[g, c]])
 
+    # Bogata povezava in njene sosede so paroma različnih barv, zato povezava
+    # z več kot k - 1 sosedami ne more biti bogata. (Pogoj sledi že iz ostalih,
+    # zapisan neposredno pa reševalniku prihrani dolgo dokazovanje.)
+    for e in E:
+        if len(nb[e]) + 1 > k:
+            clauses.append([-r[e]])
+
     # Vsaka neizolirana povezava ima bogato sosednjo povezavo.
     for e in E:
         if nb[e]:

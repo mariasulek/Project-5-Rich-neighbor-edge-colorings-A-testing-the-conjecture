@@ -30,7 +30,7 @@ Vsako najdeno barvanje potrdi checker. Vsak graf, za katerega SAT barvanja ne na
 
 ## Rezultati
 
-Izčrpno iskanje je zajelo skoraj 197 milijonov neregularnih grafov. Protiprimera ni.
+Izčrpno iskanje je zajelo 201,5 milijona neregularnih grafov. Protiprimera ni.
 
 | Δ | n | pregledanih grafov | delež grafov, ki mejo dosežejo (pri največjem n) |
 |---|---|---:|---|
@@ -38,8 +38,9 @@ Izčrpno iskanje je zajelo skoraj 197 milijonov neregularnih grafov. Protiprimer
 | 4 | 5–13 | 76.066.071 | 17,9 % (raste z n) |
 | 5 | 6–11 | 21.899.709 | 1,2 % |
 | 6 | 7–10 | 3.948.980 | manj kot 0,1 % |
+| 7 | 8–10 | 4.604.783 | manj kot 0,01 % |
 
-Meja 2Δ − 1 je torej dosežena, vendar se pogostost močno spreminja z Δ: pri Δ = 3 jo doseže večina grafov, pri Δ = 6 skoraj noben. Povzetki po posameznih primerih so v `results/small/`.
+Meja 2Δ − 1 je torej dosežena, vendar se pogostost močno spreminja z Δ: pri Δ = 3 jo doseže večina grafov, pri Δ ≥ 6 skoraj noben. Povzetki po posameznih primerih so v `results/small/`.
 
 Hevristično iskanje je preizkusilo približno 2,1 milijona različnih grafov do 60 vozlišč (Δ od 4 do 6). Tudi tu protiprimera ni. Opazili smo, da so skoraj regularni grafi težki za simulirano ohlajanje, za SAT pa ne: SAT vsakega od njih pobarva v manj kot desetih sekundah. Povzetki po smereh iskanja so v `results/large/`.
 
