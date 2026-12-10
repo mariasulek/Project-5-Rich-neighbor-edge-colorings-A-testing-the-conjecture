@@ -42,7 +42,7 @@ Izčrpno iskanje je zajelo 201,5 milijona neregularnih grafov. Protiprimera ni.
 
 Meja 2Δ − 1 je torej dosežena, vendar se pogostost močno spreminja z Δ: pri Δ = 3 jo doseže večina grafov, pri Δ ≥ 6 skoraj noben. Povzetki po posameznih primerih so v `results/small/`.
 
-Hevristično iskanje je preizkusilo približno 5,3 milijona različnih grafov do 100 vozlišč (Δ od 4 do 7). Tudi tu protiprimera ni. Opazili smo, da so skoraj regularni grafi težki za simulirano ohlajanje, za SAT pa ne: SAT vsakega od njih pobarva v manj kot desetih sekundah. Povzetki po smereh iskanja so v `results/large/`.
+Hevristično iskanje je preizkusilo približno 8,1 milijona različnih grafov do 100 vozlišč (Δ od 4 do 7). Tudi tu protiprimera ni. Opazili smo, da so skoraj regularni grafi težki za simulirano ohlajanje, za SAT pa ne: SAT vsakega od njih pobarva v manj kot desetih sekundah. Povzetki po smereh iskanja so v `results/large/`.
 
 ## Struktura
 
