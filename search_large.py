@@ -3,14 +3,14 @@ Hevristično iskanje na večjih grafih (Δ ≥ 4), kjer pregled vseh grafov ni m
 
 Za vsak preizkušen graf:
   1. s simuliranim ohlajanjem iščemo barvanje z bogatim sosedom z 2Δ - 1 barvami;
-  2. če hevristika ne uspe, odloči natančna metoda (SAT);
+  2. če ohlajanje ne uspe, odloči SAT;
   3. če tudi SAT barvanja ne najde, je graf protiprimer domnevi; potrdimo ga s CLP.
 
 Grafe izbiramo na tri načine (smeri iskanja):
-  nakljucni     naključni neregularni grafi z največjo stopnjo Δ
-  skoraj_reg    naključni Δ-regularni graf, ki mu odstranimo nekaj povezav
-  plezanje      plezanje proti težkim grafom: graf spreminjamo po malem in
-                obdržimo spremembe, pri katerih hevristika težje najde barvanje
+  nakljucni     naključno vpeto drevo s stopnjami največ Δ in naključne dodatne povezave
+  skoraj_reg    naključni Δ-regularni graf, ki mu odstranimo eno do tri naključne povezave
+  plezanje      graf spreminjamo z majhnimi koraki in spremembo obdržimo,
+                če graf postane za ohlajanje vsaj enako težak
 
 Uporaba (v mapi repozitorija, z aktiviranim okoljem):
   python search_large.py skoraj_reg 5 30 60       # smer, Δ, n, trajanje v minutah
@@ -214,7 +214,7 @@ def neighbour_graph(G, D, rng):
 
 
 def hardness(G, D, rng):
-    """Težavnost za hevristiko, povprečje več kratkih zagonov ohlajanja:
+    """Težavnost za ohlajanje, povprečje več kratkih zagonov ohlajanja:
     delež porabljenih korakov (0 do 1) plus najmanjša dosežena cena.
     Vrednost pod 1 pomeni, da je ohlajanje barvanje našlo; več pomeni težje."""
     edges = list(G.edges())
@@ -231,7 +231,7 @@ def hardness(G, D, rng):
 # ---------------------------------------------------------------------------
 
 def test_graph(G, D, rng):
-    """Vrne (izid, čas). Izid: 'hevristika', 'sat' (hevristika ni uspela, SAT je)
+    """Vrne (izid, čas). Izid: 'hevristika' (uspelo je ohlajanje), 'sat' (ohlajanje ni uspelo, SAT je)
     ali 'protiprimer'."""
     edges = list(G.edges())
     k = 2 * D - 1
@@ -338,7 +338,7 @@ def main():
              "status": "teče", "budget": args.minutes * 60, "elapsed": 0.0, "remaining": args.minutes * 60,
              "tested": 0, "heuristic": 0, "sat": 0, "counter": 0, "hardest": 0.0}
     new_file = not os.path.exists(out_file)
-    print(f"----- START ----- {mode}, Δ = {D}, n = {n}, {args.minutes:g} min, seme {args.seed}", flush=True)
+    print(f"----- ZAČETEK ----- {mode}, Δ = {D}, n = {n}, {args.minutes:g} min, seme {args.seed}", flush=True)
 
     start = last_save = time.time()
     current = None                                   # trenutni graf pri plezanju
@@ -392,7 +392,7 @@ def main():
                 state["elapsed"] = time.time() - start
                 state["remaining"] = max(args.minutes * 60 - state["elapsed"], 0)
                 save_state(state, state_file)
-                print(f"   preizkušenih {state['tested']}, hevristika {state['heuristic']}, "
+                print(f"   preizkušenih {state['tested']}, ohlajanje {state['heuristic']}, "
                       f"SAT {state['sat']}, protiprimerov {state['counter']}, "
                       f"čas {fmt_time(state['elapsed'])}", flush=True)
 
@@ -401,9 +401,9 @@ def main():
     state["status"] = "ustavljeno" if stop_requested else "končano"
     save_state(state, state_file)
     write_summary(out_file)
-    print(f"Preizkušenih {state['tested']} grafov: hevristika uspela {state['heuristic']}, "
+    print(f"Preizkušenih {state['tested']} grafov: ohlajanje uspelo {state['heuristic']}, "
           f"le SAT {state['sat']}, protiprimerov {state['counter']}.", flush=True)
-    print("----- END -----", flush=True)
+    print("----- KONEC -----", flush=True)
 
 
 if __name__ == "__main__":

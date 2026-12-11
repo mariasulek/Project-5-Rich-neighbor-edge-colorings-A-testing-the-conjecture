@@ -215,7 +215,7 @@ def build(jobs, cases, selected, width, message):
     if tested:
         lines.append([("─" * width, "dim")])
         lines.append([(" Večji grafi (hevristično)", "title"),
-                      (f"   preizkušenih: {tested:,}   hevristika: {heuristic:,}   le SAT: {sat:,}   "
+                      (f"   preizkušenih: {tested:,}   ohlajanje: {heuristic:,}   le SAT: {sat:,}   "
                        .replace(",", "."), ""),
                       (f"protiprimerov: {large_counter}", "good" if large_counter == 0 else "bad")])
 

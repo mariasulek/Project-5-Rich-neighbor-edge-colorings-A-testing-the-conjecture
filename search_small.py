@@ -18,7 +18,7 @@ Proces lahko kadarkoli ustavimo (Ctrl + C ali nadzorna plošča). Ob ponovnem za
 istega ukaza nadaljuje, kjer je ostal. Končanega primera ne računa znova.
 
 Rezultati (mapa results/small/):
-  D4_n9_povzetek.csv        povzetek (število grafov po kategorijah, čas)
+  D4_n9_povzetek.csv        povzetek (število grafov po skupinah, čas)
   D4_n9_meja.g6             grafi, ki mejo 2Δ - 1 dosežejo (zapis graph6)
   D4_n9_protiprimeri.g6     morebitni protiprimeri (le če obstajajo)
   state/D4_n9.json          stanje procesa (za nadzorno ploščo in nadaljevanje)
@@ -286,7 +286,7 @@ def main():
         state["current_m"] = min(state["classes"], key=int) if state["classes"] else None
         open(bound_file, "w").close()
         save_state(state, state_file)
-        print(f"----- START ----- Δ = {D}, n = {n}, del: {state['part']}, "
+        print(f"----- ZAČETEK ----- Δ = {D}, n = {n}, del: {state['part']}, "
               f"grafov za pregled: {sum(state['classes'].values())}", flush=True)
         take_sample(state, D, n, part)
 
@@ -360,7 +360,7 @@ def main():
     print(f"Preverjenih {state['checked']} grafov (od {state['generated']} generiranih): "
           f"pod mejo {state['below']}, na meji {state['at_bound']}, "
           f"protiprimerov {state['counter']}. Čas: {state['elapsed']:.1f} s", flush=True)
-    print("----- END -----", flush=True)
+    print("----- KONEC -----", flush=True)
 
 
 if __name__ == "__main__":

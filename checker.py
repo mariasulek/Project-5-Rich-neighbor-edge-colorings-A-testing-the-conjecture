@@ -2,7 +2,7 @@
 Barvanja povezav z bogatim sosedom: checker in pomožne funkcije.
 
 Definicije:
-  - Barvanje povezav je pravilno, če imata povezavi s skupnim vozliščem
+  - Barvanje povezav je pravilno, če imata povezavi s skupnim krajiščem
     različni barvi.
   - Povezava e je bogata, če so vse njej sosednje povezave paroma različnih barv.
   - Pravilno barvanje je barvanje z bogatim sosedom, če ima vsaka neizolirana
