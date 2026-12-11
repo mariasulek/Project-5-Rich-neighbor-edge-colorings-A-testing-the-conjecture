@@ -1,0 +1,31 @@
+\documentclass[11pt,a4paper]{article}
+\input{common}
+\setmainfont{Libertinus Serif}\setmathfont{Libertinus Math}\setmonofont[Scale=0.85]{DejaVu Sans Mono}
+% paleta: sukulenta
+\definecolor{hc}{HTML}{4E2930}
+\definecolor{p1}{HTML}{98566B}
+\definecolor{p2}{HTML}{7FA66F}
+\definecolor{p3}{HTML}{4E2930}
+\definecolor{p4}{HTML}{9FB2B8}
+\definecolor{p5}{HTML}{C9A27A}
+\input{slog}
+\newcommand{\crn}{\chi'_{\mathrm{rn}}}
+% klasični izrek: krepka oznaka, ležeče besedilo, nekoliko zamaknjeno, z zrakom nad in pod
+\newcounter{defn}\newcounter{domn}
+\newenvironment{izrek}[1]{\par\vspace{0.5em}\begin{list}{}{\leftmargin=1.6em\rightmargin=1.6em\topsep=0pt}\item[]\textbf{#1}\ \itshape}{\end{list}\par\vspace{0.5em}}
+\renewenvironment{definicija}{\refstepcounter{defn}\begin{izrek}{Definicija.}}{\end{izrek}}
+\newenvironment{domneva}[1][]{\refstepcounter{domn}\begin{izrek}{Domneva\if\relax\detokenize{#1}\relax\else\ \normalfont #1\fi.}}{\end{izrek}}
+\newcounter{trd}
+\newenvironment{trditev}{\refstepcounter{trd}\begin{izrek}{Trditev.}}{\end{izrek}}
+\newenvironment{dokaz}{\par\vspace{0.2em}\begin{list}{}{\leftmargin=1.6em\rightmargin=1.6em\topsep=0pt}\item[]\textit{Dokaz.}\ }{\hfill$\mdlgwhtsquare$\end{list}\par\vspace{0.5em}}
+\usepackage{longtable}
+\hypersetup{colorlinks=true,citecolor=p1,linkcolor=black,urlcolor=black}
+\begin{document}
+\makereptitle
+\input{uvod}
+\input{metode}
+\input{rezultati}
+\input{zakljucek}
+\input{literatura}
+\input{priloga}
+\end{document}

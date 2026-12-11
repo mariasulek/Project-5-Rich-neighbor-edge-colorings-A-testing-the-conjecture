@@ -1,0 +1,26 @@
+\section{Uvod}
+\label{sec:uvod}
+
+Pri barvanju povezav grafa navadno zahtevamo le, da imata povezavi s skupnim krajiščem različni barvi. Takemu barvanju pravimo pravilno, najmanjše število barv, ki zanj zadošča, pa je kromatični indeks $\chi'(G)$. Po Vizingovem izreku je enak $\Delta$ ali $\Delta + 1$, kjer je $\Delta$ največja stopnja grafa. Na drugi strani je \emph{krepko barvanje povezav}: pravilno barvanje, pri katerem morajo biti za vsako povezavo tudi vse njej sosednje povezave paroma različnih barv. Najmanjše število barv za tako barvanje označimo s $\chi'_s(G)$ in je lahko precej večje od $\chi'(G)$. Med tema skrajnostma je prostor za marsikatero vmesno različico. Z eno od njih se ukvarja to poročilo.
+
+Naj bodo povezave grafa $G$ pravilno pobarvane. Povezava $e$ je \emph{bogata}, če so vse povezave, ki imajo z njo skupno krajišče, paroma različnih barv. Krepko barvanje je torej ravno barvanje, pri katerem je bogata vsaka povezava. Barvanje z bogatim sosedom zahteva manj: dovolj je, da ima vsaka povezava v svoji okolici vsaj eno bogato povezavo.
+
+\begin{definicija}
+Pravilno barvanje povezav je \emph{barvanje z bogatim sosedom}, če je vsaka neizolirana povezava sosednja vsaj eni bogati povezavi. Najmanjše število barv, s katerim tako barvanje grafa $G$ obstaja, označimo s $\crn(G)$ in ga imenujemo \emph{kromatični indeks z bogatim sosedom}.
+\end{definicija}
+
+Neizolirana je vsaka povezava, ki ima vsaj eno sosednjo povezavo. Vsako krepko barvanje je tudi barvanje z bogatim sosedom, zato velja $\crn(G) \le \chi'_s(G)$.
+
+Najmanj koliko barv potrebujemo za tako barvanje? Bogata povezava in njene sosede morajo biti paroma različnih barv: sosede med seboj po definiciji, s samo povezavo pa zaradi pravilnosti barvanja. Povezava $uv$ ima $\deg(u) + \deg(v) - 2$ sosednjih povezav, v $\Delta$-regularnem grafu torej $2\Delta - 2$. Vsako barvanje z bogatim sosedom ima vsaj eno bogato povezavo, zato za vsak $\Delta$-regularen graf velja $\crn(G) \ge 2\Delta - 1$~\cite{kpss}.
+
+Pojem sta vpeljala Petruševski in Škrekovski~\cite{ps}. Pokazala sta, da za podkubične grafe vedno zadošča sedem barv, in postavila domnevo, da jih za povezane podkubične grafe, razen za $K_4$, zadošča pet. Kashima, Petruševski, Sedlar in Škrekovski~\cite{kpss} so nato dokazali, da je $\crn(G)$ navzgor omejen z linearno funkcijo največje stopnje, in domnevo razširili na poljuben $\Delta$. Povezan graf imenujemo \emph{izjemen}, če je eden od grafov $C_4$, $C_7$, $K_4$, $K_{2,2,2}$ in $K_6$. Vsi so regularni in zanje velja $\crn(G) = 2\Delta$.
+
+\begin{domneva}[\cite{kpss}]
+Za vsak povezan graf $G$ z $\Delta \ge 2$, ki ni izjemen, velja $\crn(G) \le 2\Delta - 1$.
+\end{domneva}
+
+Za $\Delta = 2$ domneva drži~\cite{kpss}, za $\Delta = 3$ pa se ujema z domnevo iz~\cite{ps}, zoženo na enostavne grafe. Če drži, je meja najboljša možna, saj jo po zgornjem razmisleku dosežejo vsi regularni grafi, ki niso izjemni.
+
+Naša skupina je domnevo računalniško preverjala na neregularnih grafih. Pri teh spodnja meja $2\Delta - 1$ ne velja nujno, zato ni vnaprej jasno, kako blizu meje pridejo. Preverjanje smo razdelili na dva dela: najprej smo za $\Delta$ od 3 do 7 izčrpno pregledali vse povezane neregularne grafe do razumno velikega števila vozlišč. Nato smo za $\Delta \ge 4$ hevristično preiskovali večje grafe, pri katerih pregled vseh postane računsko prezahteven. Ob tem nas je zanimalo tudi, kateri grafi mejo dosežejo, torej katerih ne moremo pobarvati z $2\Delta - 2$ barvami.
+
+Domneva je obveljala za vse preverjene grafe. Izčrpno smo pregledali 201,5 milijona neregularnih grafov, pri $\Delta = 3$ vse do 18 vozlišč, hevristično pa še 8,1 milijona večjih grafov z do 100 vozlišči. Pri $\Delta = 3$ mejo doseže večina grafov, z vsakim naslednjim $\Delta$ pa jih je občutno manj: pri $\Delta = 7$ le še približno dva na sto tisoč. Veliko večino takih grafov pojasni preprost lokalni razlog, ki ga opišemo v razdelku~\ref{sec:meja}. Koda in povzetki vseh rezultatov so v javnem repozitoriju~\cite{repo}.

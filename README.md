@@ -30,6 +30,8 @@ Vsako najdeno barvanje potrdi checker. Vsak graf, za katerega SAT barvanja ne na
 
 ## Rezultati
 
+Celotno poročilo je v [`docs/porocilo/porocilo.pdf`](docs/porocilo/porocilo.pdf).
+
 Izčrpno iskanje je zajelo 201,5 milijona neregularnih grafov. Protiprimera ni.
 
 | Δ | n | pregledanih grafov | delež grafov, ki mejo dosežejo (pri največjem n) |
@@ -59,6 +61,7 @@ run_large.sh           zagon hevrističnega iskanja v več smereh
 dashboard.py           nadzorna plošča
 results/               povzetki rezultatov
 docs/                  navodila in kratka predstavitev projekta
+docs/porocilo/         končno poročilo (izvorne datoteke LaTeX in PDF)
 ```
 
 ## Namestitev

@@ -1,0 +1,111 @@
+\section{Metode}
+\label{sec:metode}
+
+V principu se osrednje vprašanje glasi: ali ima dani graf barvanje z bogatim sosedom s $k$ barvami? Če znamo nanj odgovoriti, lahko izračunamo tudi $\crn(G)$, saj preizkušamo $k = \Delta, \Delta + 1, \dots$, dokler odgovor ni pritrdilen. Za preverjanje domneve celotnega $\crn(G)$ niti ne potrebujemo. Zadoščata odgovora za $k = 2\Delta - 2$ in $k = 2\Delta - 1$.
+
+\subsection{Izračun}
+\label{sec:izracun}
+
+Domnevo preverjamo na dva neodvisna načina: s SAT-reševalnikom in s celoštevilskim linearnim programom (CLP). Vsako dobljeno barvanje nato preveri še ločena funkcija, ki ji pravimo checker.
+
+\paragraph{SAT}
+Problem izpolnljivosti (SAT) sprašuje, ali lahko logičnim spremenljivkam priredimo vrednosti \emph{resnično} in \emph{neresnično} tako, da so izpolnjeni vsi podani pogoji. Za take probleme obstajajo zelo učinkoviti programi, SAT-reševalniki, zato naše vprašanje zapišemo v tej obliki.
+
+Uporabimo dve vrsti spremenljivk:
+\begin{itemize}
+  \item $x_{e,c}$ je resnična, če ima povezava $e$ barvo $c$;
+  \item $r_e$ je resnična, če je povezava $e$ bogata.
+\end{itemize}
+Z $N(e)$ označimo množico povezav, sosednjih povezavi $e$. Barvanje z bogatim sosedom opišejo štirje pogoji:
+\begin{enumerate}
+  \item vsaka povezava ima natanko eno barvo;
+  \item sosednji povezavi nimata iste barve;
+  \item če je $r_e$ resnična, so vse povezave iz $N(e)$ paroma različnih barv;
+  \item pri vsaki neizolirani povezavi $e$ je vsaj ena od spremenljivk $r_f$, $f \in N(e)$, resnična.
+\end{enumerate}
+Vsak pogoj zapišemo kot množico preprostih logičnih izrazov. Pogoj 3 na primer postane izraz $\neg r_e \lor \neg x_{f,c} \lor \neg x_{g,c}$ za vse pare $f, g \in N(e)$ in vse barve $c$: povezava $e$ ni bogata ali pa $f$ in $g$ nimata obe barve $c$. Če reševalnik najde vrednosti, ki izpolnijo vse pogoje, iz spremenljivk $x_{e,c}$ preberemo barvanje. Če jih ne najde, barvanje s $k$ barvami ne obstaja.
+
+Reševalniku smo delo olajšali z dvema dodatnima pogojema, ki odgovora ne spremenita:
+\begin{itemize}
+  \item Povezave pri vozlišču največje stopnje morajo biti različnih barv. Ker so barve med seboj zamenljive, lahko te barve določimo vnaprej. Tako reševalniku ni treba pregledovati barvanj, ki se razlikujejo le po imenih barv.
+  \item Povezava z več kot $k - 1$ sosednjimi povezavami ne more biti bogata, saj bi skupaj s sosedami potrebovala več kot $k$ barv. Pri takih povezavah zato vnaprej določimo, da $r_e$ ni resnična.
+\end{itemize}
+Drugi pogoj sicer sledi iz ostalih, a ga reševalnik sam odkrije zelo počasi. Pri gostih grafih z $\Delta = 7$ je za dokaz, da $12$ barv ni dovolj, brez njega potreboval več kot $25$ sekund na graf, z njim pa stotinko sekunde. Uporabili smo reševalnik CaDiCaL prek knjižnice PySAT~\cite{pysat}.
+
+\paragraph{CLP}
+Celoštevilski linearni program išče vrednosti spremenljivk, ki zadoščajo danim linearnim neenačbam, pri čemer so spremenljivke lahko le cela števila. Uporabimo iste spremenljivke kot pri SAT, le da zavzamejo vrednosti $1$ (resnično) in $0$ (neresnično). Štirje pogoji se tedaj zapišejo takole:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}l@{\hspace{2.5em}}l@{}}
+  $\sum_{c} x_{e,c} = 1$ & povezava $e$ ima natanko eno barvo, \\
+  $\sum_{e \ni v} x_{e,c} \le 1$ & pri vozlišču $v$ se barva $c$ ne ponovi, \\
+  $\sum_{f \in N(e)} x_{f,c} \le 1 + |N(e)|\,(1 - r_e)$ & če je $e$ bogata, se barva $c$ med sosedami $e$ ne ponovi, \\
+  $\sum_{f \in N(e)} r_f \ge 1$ & $e$ ima vsaj eno bogato sosednjo povezavo,
+\end{tabular}
+\end{center}
+
+za vse povezave $e$, vozlišča $v$ in barve $c$. Pojasnilo potrebuje le tretja neenačba. Če je $r_e = 1$, je desna stran enaka $1$, zato se vsaka barva med sosedami povezave $e$ pojavi največ enkrat, kar pomeni, da je $e$ bogata. Če je $r_e = 0$, je desna stran tako velika, da neenačba ne omejuje ničesar.
+
+Program rešujemo v okolju SageMath~\cite{sage} z reševalnikom GLPK. Izhajali smo iz kode~\cite{rozman}, ki je bila napisana za regularne grafe: za $\Delta$ je vzela stopnjo prvega vozlišča, nerešljive primere pa je obravnavala napačno. Oboje smo popravili.
+
+\paragraph{Checker}
+Vsako barvanje, ki ga najde katera koli metoda, preveri preprosta funkcija neposredno po definiciji: ali ima vsaka povezava barvo, ali je barvanje pravilno, katere povezave so bogate in ali ima vsaka neizolirana povezava bogato sosednjo povezavo. Funkcija deluje neodvisno od obeh algoritmov, zato zazna morebitno napako v kateri koli od njiju.
+
+\subsection{Preverjanje pravilnosti}
+\label{sec:preverjanje}
+
+Preden smo se lotili iskanja, smo metode preizkusili na majhnih grafih, kjer pravilne odgovore poznamo ali jih lahko izračunamo drugače.
+\begin{itemize}
+  \item Za vse povezane grafe z največ 6 vozlišči in največ 7 povezavami (64 grafov) smo $\crn(G)$ izračunali še z naivnim pregledom vseh barvanj. Rezultati se v vseh primerih ujemajo s SAT.
+  \item CLP in SAT smo primerjali na 837 grafih: na vseh povezanih grafih z največ 6 vozlišči in na grafih s 7 vozlišči in $\Delta \le 5$. Metodi se povsod ujemata.
+  \item Med vsemi 995 povezanimi grafi z največ 7 vozlišči SAT najde natanko pet grafov s $\crn(G) > 2\Delta - 1$, in sicer ravno izjemne grafe. Vsakega od njih potrdi tudi CLP.
+\end{itemize}
+
+Primerjava je pokazala tudi, da je SAT občutno hitrejši (tabela~\ref{tab:hitrost}). Razlika z $\Delta$ raste, pri grafih s 7 vozlišči in $\Delta = 6$ pa CLP v pol ure ni končal. Zato smo se odločili za naslednje: iskanje poteka s SAT, vsako najdeno barvanje preveri checker, vsak morebiten protiprimer pa neodvisno potrdi CLP. Takih primerov je malo, zato počasnost CLP ne moti.
+
+\begin{table}[!htbp]
+  \caption{Skupni čas računanja $\crn(G)$ s CLP in s SAT na majhnih grafih. Časi so v sekundah.}
+  \label{tab:hitrost}
+  \centering
+  \begin{tabular*}{0.82\textwidth}{@{\extracolsep{\fill}}l r r r r@{}}
+    \toprule
+    \thead{grafi} & \thead{število grafov} & \thead{čas CLP [s]} & \thead{čas SAT [s]} & \thead{učinkovitost} \\
+    \midrule
+    vsi, $n \le 6$         & 142 &  5{,}34 & 0{,}31 & SAT 17-krat hitrejši \\
+    $n = 7$, $\Delta = 3$  &  62 &  0{,}13 & 0{,}02 & SAT 7-krat hitrejši \\
+    $n = 7$, $\Delta = 4$  & 289 &  1{,}85 & 0{,}27 & SAT 7-krat hitrejši \\
+    $n = 7$, $\Delta = 5$  & 344 & 13{,}63 & 0{,}84 & SAT 16-krat hitrejši \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+\subsection{Izčrpno iskanje}
+\label{sec:izcrpno}
+
+Grafe smo generirali s programom \texttt{geng} iz paketa nauty~\cite{nauty}. Ukaz \texttt{geng -c -D$\Delta$ $n$ $m$:$m$} vrne vse povezane grafe z $n$ vozlišči, $m$ povezavami in največjo stopnjo največ $\Delta$, vsakega do izomorfizma natanko enkrat. Grafe smo pregledovali po številu povezav, od najredkejših do najgostejših. Med generiranimi grafi smo obdržali tiste z največjo stopnjo natanko $\Delta$, ki niso regularni. Večje primere smo z dodatnim argumentom \texttt{$i$/10} razdelili na deset delov in jih računali vzporedno.
+
+Za vsak tak graf smo najprej preverili, ali ga lahko pobarvamo z $2\Delta - 2$ barvami. Če ne, smo preverili še barvanje z $2\Delta - 1$ barvami. Če tudi to ne bi obstajalo, bi imeli protiprimer, ki bi ga potrdili s CLP. Vsak graf se tako uvrsti v eno od treh skupin: \emph{pod mejo}, \emph{na meji} ali \emph{protiprimer}.
+
+Največje število vozlišč smo določili po razumni presoji. Vsako dodatno vozlišče je računanje podražilo za faktor od približno 5 pri $\Delta = 3$ do več kot 20 pri $\Delta = 4$ in $5$. Primer $\Delta = 4$, $n = 13$ je trajal že 98 ur procesorskega časa, naslednji bi jih zahteval več kot tisoč. Ustavili smo se pri $n = 18$ za $\Delta = 3$, $n = 13$ za $\Delta = 4$, $n = 11$ za $\Delta = 5$ in $n = 10$ za $\Delta = 6$ in $7$.
+
+\subsection{Hevristično iskanje}
+\label{sec:hevristicno}
+
+Pri večjih grafih je pregled vseh grafov računsko prezahteven, zato smo grafe izbirali naključno ali ciljno. Za vsak izbran graf smo barvanje z $2\Delta - 1$ barvami najprej iskali s simuliranim ohlajanjem, ki je za večino grafov hitro. Če ohlajanje ni uspelo, je odločil SAT, morebiten protiprimer pa bi spet potrdil CLP.
+
+\paragraph{Simulirano ohlajanje}
+Simulirano ohlajanje (angl.\ \emph{simulated annealing}) je splošna metoda za iskanje dobrih rešitev v velikih prostorih možnosti. Pri nas so možnosti poljubna, ne nujno veljavna barvanja povezav z $2\Delta - 1$ barvami. Vsakemu barvanju priredimo \emph{ceno}, ki meri, kako daleč je od veljavnega: število parov sosednjih povezav iste barve, ki mu prištejemo število neizoliranih povezav brez bogate sosednje povezave. Veljavno barvanje z bogatim sosedom ima ceno $0$, zato iščemo barvanje z ničelno ceno.
+
+Postopek začne z naključnim barvanjem in ga po korakih spreminja. V vsakem koraku izbere naključno povezavo in ji dodeli naključno barvo. Če se cena pri tem ne poveča, spremembo obdrži. Če se poveča, jo obdrži le z določeno verjetnostjo, ki je na začetku velika, s časom pa pada. Tako se postopek na začetku prosto premika med barvanji in se ne ujame v prvo slabo rešitev, proti koncu pa le še izboljšuje. Povečanje cene za $\delta$ sprejme z verjetnostjo $e^{-\delta/T}$, kjer \emph{temperatura} $T$ postopoma pada od $1$ do $0{,}05$. Število korakov je $\max(20\,000,\ 300\,m)$, kjer je $m$ število povezav grafa.
+
+\paragraph{Izbira grafov}
+Grafe smo izbirali na tri načine.
+\begin{itemize}
+  \item \emph{Naključni grafi:} naključno vpeto drevo s stopnjami največ $\Delta$, ki mu dodamo naključno število naključnih povezav.
+  \item \emph{Skoraj regularni grafi:} naključni $\Delta$-regularni graf, ki mu odstranimo eno do tri naključne povezave. Ti so regularnim grafom, ki vedno potrebujejo vsaj $2\Delta - 1$ barv, najbližje, zato smo pričakovali, da bodo najzahtevnejši.
+  \item \emph{Plezanje:} začnemo s skoraj regularnim grafom in ga postopoma spreminjamo z majhnimi koraki (dodamo, odstranimo ali premaknemo povezavo). Spremembo obdržimo, če graf postane za ohlajanje vsaj enako težak. Težavnost ocenimo s štirimi kratkimi ohlajanji: povprečni delež porabljenih korakov, ki mu prištejemo najmanjšo doseženo ceno. Vsak graf preizkusimo le enkrat, po petdesetih zaporednih zavrnjenih spremembah pa začnemo znova.
+\end{itemize}
+V vseh treh primerih obdržimo le povezane neregularne grafe z največjo stopnjo natanko $\Delta$.
+
+Vsak zagon je tekel osem do dvanajst ur. Pri istih nastavitvah smo uporabili do tri različna semena generatorja naključnih števil, tako da so zagoni preizkusili različne grafe. Zagone smo izvedli za $\Delta$ od 4 do 7 in grafe z 16 do 100 vozlišči.

@@ -1,0 +1,126 @@
+% Oblika poročila: razdelki, napisi, tabele, grafi.
+% Skupna oblika 2. kroga. Varianta pred \input{base2} nastavi pisave, barve
+% c1..c4 ter \titleblockstyle (center ali left) in \headstyle (bf, sc ali it).
+\usepackage[a4paper, hmargin=2.5cm, top=2cm, bottom=2.2cm]{geometry}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+
+% --- naslovi razdelkov
+\newcommand{\secfont}{\normalfont\large\bfseries}
+\newcommand{\subsecfont}{\normalfont\normalsize\bfseries}
+\ifdefined\headstyleSC
+  \renewcommand{\secfont}{\normalfont\large\scshape}
+  \renewcommand{\subsecfont}{\normalfont\normalsize\itshape}
+\fi
+\ifdefined\headstyleIT
+  \renewcommand{\secfont}{\normalfont\large\itshape}
+  \renewcommand{\subsecfont}{\normalfont\normalsize\itshape}
+\fi
+\titleformat{\section}{\secfont}{\color{hc}\thesection}{0.75em}{}
+\titlespacing*{\section}{0pt}{4.2ex plus .8ex minus .3ex}{1.6ex}
+\titleformat{\subsection}{\subsecfont}{\color{hc}\thesubsection}{0.75em}{}
+\titlespacing*{\subsection}{0pt}{3ex plus .6ex}{1ex}
+
+% --- napisi pod slikami, nad tabelami
+\DeclareCaptionFont{cone}{\color{hc}}
+\captionsetup{font=small, labelfont={bf,cone}, labelsep=period, justification=justified, singlelinecheck=true, skip=8pt}
+\captionsetup[table]{position=top, skip=6pt}
+
+% --- glava in noga
+\pagestyle{fancy}\fancyhf{}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% --- naslovni blok
+\newcommand{\makereptitle}{%
+  \thispagestyle{plain}
+  \ifdefined\titleleft
+    {\raggedright
+     {\fontsize{20}{24}\selectfont \reptitle\par}\vspace{0.8ex}
+     {\large\itshape \repsubtitle\par}\vspace{2ex}
+     {\repauthors\par}\vspace{0.3ex}
+     {\small\color{gray} \repcourse\ \textperiodcentered\ \repdate\par}}
+    \vspace{1.2ex}\noindent{\color{hc}\rule{\textwidth}{0.5pt}}\par\vspace{1.5ex}
+  \else
+    \begin{center}
+      {\fontsize{19}{23}\selectfont \reptitle\par}\vspace{0.8ex}
+      {\large\itshape \repsubtitle\par}\vspace{2.4ex}
+      {\repauthors\par}\vspace{0.4ex}
+      {\small \repcourse\ \textperiodcentered\ \repdate\par}
+    \end{center}\vspace{1.5ex}
+  \fi}
+\newenvironment{povzetek}{\begin{list}{}{\leftmargin=2.2em\rightmargin=2.2em}\item[]\small\textbf{Povzetek.}\ }{\end{list}\vspace{0.5ex}}
+\newenvironment{definicija}{\par\smallskip\noindent\textbf{Definicija 1.}\ \itshape}{\par\smallskip}
+
+% --- tabele
+\newcommand{\thead}[1]{\normalfont\small #1}
+\newcommand{\tsum}[1]{\textbf{#1}}
+\setlength{\aboverulesep}{0.5ex}\setlength{\belowrulesep}{0.6ex}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\heavyrulewidth}{0.7pt}\setlength{\lightrulewidth}{0.4pt}
+
+% --- grafi
+
+
+\definecolor{txt}{HTML}{2A2725}
+\definecolor{sub}{HTML}{7B766F}
+\definecolor{gridc}{HTML}{E7E3DD}
+\definecolor{basec}{HTML}{B5AFA7}
+\pgfplotsset{
+  rep/.style={
+    scale only axis, width=\dimexpr\textwidth-2.6cm\relax, clip=false,
+    axis x line*=bottom, axis y line*=left, y axis line style={draw=none},
+    x axis line style={basec, line width=.6pt},
+    xtick pos=bottom, ytick pos=left,
+    tick style={basec, line width=.6pt}, major tick length=3pt, minor tick length=0pt,
+    ytick style={draw=none}, tick align=outside,
+    ymajorgrids, grid style={gridc, line width=.5pt},
+    /pgf/number format/assume math mode=true,
+    every tick label/.append style={font=\footnotesize, text=sub},
+    xticklabel style={yshift=-1pt}, yticklabel style={xshift=-3pt},
+    xlabel style={font=\small, text=txt, yshift=-2pt},
+    % oznaka osi y vodoravno nad osjo
+    ylabel style={font=\small, text=txt, rotate=-90, anchor=south west, at={(ticklabel* cs:1.0)}, xshift=-2.2em, yshift=6pt},
+    legend style={draw=none, fill=none, font=\small, text=txt, at={(1,1.0)}, anchor=south east, yshift=4pt,
+      legend columns=-1, /tikz/every even column/.append style={column sep=1.3em}},
+  },
+  replines/.style={rep, height=6.2cm,
+    legend image code/.code={\draw[#1, line width=1.7pt, line cap=round] (0cm,0.065cm) -- (0.42cm,0.065cm);}},
+  repbars/.style={rep, height=5.6cm, bar width=10pt, enlarge x limits=0.075,
+    legend image code/.code={\fill[#1] (0cm,-0.02cm) rectangle (0.17cm,0.15cm);}},
+  ln/.style={line width=1.7pt, line join=round, line cap=round, mark=none},
+  endpt/.style={only marks, mark=*, mark size=2.3pt, mark options={draw=white, line width=.9pt}, forget plot},
+}
+
+
+
+\tikzset{graf/.style={scale=0.95},
+  vtx/.style={circle, fill=hc, inner sep=1.5pt},
+  edg/.style={black!55, line width=.6pt}, edgx/.style={p1, line width=1.9pt}}
+\newcommand{\graflabel}[1]{\footnotesize\texttt{\detokenize{#1}}}
+
+% --- zračnejši tok besedila
+\linespread{1.1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.75em plus 0.2em minus 0.1em}
+\usepackage[most]{tcolorbox}
+\newtcolorbox{izpostavitev}{enhanced, breakable, frame hidden, boxrule=0pt, sharp corners, colback=white,
+  borderline west={1.4pt}{0pt}{p1}, left=12pt, right=0pt, top=2pt, bottom=2pt,
+  before skip=1.3em, after skip=1.3em}
+\titleformat{\paragraph}[hang]{\normalfont\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{1.4em plus .3em}{0.1em}
+
+% --- več zraka okoli slik in tabel
+\setlength{\intextsep}{2.2em plus 0.4em minus 0.2em}
+\setlength{\textfloatsep}{2.2em plus 0.4em minus 0.2em}
+\captionsetup[figure]{skip=12pt}
+\captionsetup[table]{skip=8pt}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.12}
+\renewcommand{\floatpagefraction}{0.75}
+% strani s samimi plovki: plovki zgoraj, z običajnim razmikom
+\makeatletter
+\setlength{\@fptop}{0pt}\setlength{\@fpsep}{3.2em}\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother

@@ -1,0 +1,166 @@
+\section{Rezultati}
+\label{sec:rezultati}
+
+\subsection{Izčrpno iskanje}
+\label{sec:rez-izcrpno}
+
+Domneva je obveljala za vse pregledane grafe: vsakega od 201,5 milijona grafov je mogoče pobarvati z $2\Delta - 1$ barvami. Tabela~\ref{tab:izcrpno} povzema pregledane primere po $\Delta$, podrobnosti za vsak $n$ posebej so v prilogi~\ref{sec:priloga}.
+
+\begin{table}[!htbp]
+  \caption{Izčrpno iskanje po največji stopnji. Delež grafov na meji je podan za največji pregledani $n$, čas je skupni procesorski čas v urah.}
+  \label{tab:izcrpno}
+  \centering
+  \begin{tabular*}{0.86\textwidth}{@{\extracolsep{\fill}}c c r r r@{}}
+    \toprule
+    \thead{$\Delta$} & \thead{$n$} & \thead{pregledanih grafov} & \thead{na meji pri največjem $n$} & \thead{čas [h]} \\
+    \midrule
+    3 & 4--18 &  94\,983\,730 & 86{,}3\,\%      &  40{,}2 \\
+    4 & 5--13 &  76\,066\,071 & 17{,}9\,\%      & 102{,}3 \\
+    5 & 6--11 &  21\,899\,709 &  1{,}2\,\%      &  38{,}0 \\
+    6 & 7--10 &   3\,948\,980 &  0{,}046\,\%    &  10{,}7 \\
+    7 & 8--10 &   4\,604\,783 &  0{,}0024\,\%   &   6{,}1 \\
+    \midrule
+    \multicolumn{2}{@{}l}{\tsum{skupaj}} & \tsum{201\,503\,273} & & \tsum{197{,}3} \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+Slika~\ref{fig:delez} prikazuje, kako se delež grafov, ki mejo dosežejo, spreminja s številom vozlišč. Pri $\Delta = 3$ se delež s približno tretjine pri majhnih grafih vzpne na 86\,\% pri $n = 18$, pri $\Delta = 4$ pa s 6\,\% na 18\,\%. Pri obeh delež z $n$ vztrajno raste. Pri $\Delta = 5$ je slika drugačna: delež sprva pade s 3\,\% na 0,7\,\%, nato pa počasi spet narašča.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[replines, name=main, width=9.4cm, xmin=3.6, xmax=18.4, ymin=0, ymax=100, xtick={4,6,...,18},
+    ytick={0,20,...,100}, yticklabel={\pgfmathprintnumber{\tick}\,\%},
+    xlabel={število vozlišč $n$}, ylabel={delež grafov na meji}, reverse legend,
+    legend style={at={(1,1)}, anchor=south east}]
+  \addplot[p2, ln] coordinates {(5,0)(6,6.25)(7,6.62)(8,6.19)(9,7.67)(10,9.42)(11,11.72)(12,14.60)(13,17.90)};
+  \addplot[p1, ln] coordinates {(4,33.3)(5,25.0)(6,28.0)(7,45.2)(8,43.9)(9,46.7)(10,56.0)(11,59.1)(12,64.1)(13,69.1)(14,73.3)(15,77.0)(16,80.6)(17,83.7)(18,86.3)};
+  \addplot[endpt, p2, mark options={fill=p2}] coordinates {(13,17.90)};
+  \addplot[endpt, p1, mark options={fill=p1}] coordinates {(18,86.3)};
+  \legend{$\Delta=4$, $\Delta=3$}
+\end{axis}
+\begin{axis}[replines, at={(main.south east)}, anchor=south west, xshift=1.7cm, width=2.9cm,
+    xmin=5.6, xmax=11.4, xtick={6,8,10}, ymin=0, ymax=4, ytick={0,1,...,4},
+    yticklabel={\pgfmathprintnumber{\tick}\,\%},
+    xlabel={$n$}, ylabel={$\Delta = 5$}]
+  \addplot[p3, ln] coordinates {(6,3.03)(7,1.16)(8,0.90)(9,0.71)(10,0.89)(11,1.21)};
+  \addplot[endpt, p3, mark options={fill=p3}] coordinates {(11,1.21)};
+\end{axis}
+\end{tikzpicture}
+\caption{Delež grafov, ki mejo $2\Delta - 1$ dosežejo. Levo $\Delta = 3$ in $4$, desno $\Delta = 5$ z dvajsetkrat raztegnjeno navpično osjo.}
+\label{fig:delez}
+\end{figure}
+
+\subsection{Hevristično iskanje}
+\label{sec:rez-hevristicno}
+
+Tudi pri hevrističnem iskanju je bilo mogoče vsak graf pobarvati z $2\Delta - 1$ barvami. Skupaj smo preizkusili približno 9,0 milijona grafov, od tega 8,1 milijona različnih. Tabela~\ref{tab:hevristicno} prikazuje rezultate po smereh iskanja, pri čemer so združeni zagoni z različnimi semeni.
+
+\begin{table}[!htbp]
+  \caption{Hevristično iskanje po smereh. Zadnji stolpec pove, pri kolikšnem deležu grafov ohlajanje ni uspelo in je odločil SAT.}
+  \label{tab:hevristicno}
+  \centering
+  \begin{tabular*}{0.86\textwidth}{@{\extracolsep{\fill}}l c r r r@{}}
+    \toprule
+    \thead{smer} & \thead{$\Delta$} & \thead{$n$} & \thead{preizkušenih grafov} & \thead{odločil SAT} \\
+    \midrule
+    naključni       & 5 &  40 & 3\,304\,805 &  4{,}0\,\% \\
+    naključni       & 6 &  40 & 2\,296\,764 &  7{,}8\,\% \\
+    \addlinespace
+    skoraj regularni & 4 &  30 &   498\,048 &  1{,}3\,\% \\
+    skoraj regularni & 4 &  60 &   195\,997 & 10{,}9\,\% \\
+    skoraj regularni & 5 &  30 &   699\,320 & 24{,}9\,\% \\
+    skoraj regularni & 5 &  60 &   235\,042 & 72{,}0\,\% \\
+    skoraj regularni & 5 & 100 &   250\,692 & 94{,}6\,\% \\
+    skoraj regularni & 6 &  30 &   316\,093 & 69{,}4\,\% \\
+    skoraj regularni & 6 &  60 &    36\,040 & 98{,}9\,\% \\
+    skoraj regularni & 7 &  30 &   307\,038 & 95{,}5\,\% \\
+    \addlinespace
+    plezanje        & 4 &  16 &    67\,857 &  0{,}006\,\% \\
+    plezanje        & 5 &  16 &   761\,192 &  1{,}5\,\% \\
+    \midrule
+    \multicolumn{3}{@{}l}{\tsum{skupaj}} & \tsum{8\,968\,888} & \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+Razlike med smermi so velike. Naključni grafi so za ohlajanje lahki, saj odpove le pri 4 do 8\,\% grafov. Pri skoraj regularnih grafih je ravno obratno: z naraščanjem $\Delta$ in $n$ ohlajanje vse pogosteje odpove, pri $\Delta = 6$, $n = 60$ kar v 99\,\% primerov. To ustreza pričakovanju, da so grafi blizu regularnim najtežji. Vendar so težki le za ohlajanje, ne pa za samo vprašanje: SAT je vsak graf, pri katerem je ohlajanje odpovedalo, pobarval v manj kot desetih sekundah.\footnote{Edina izjema je en graf iz naključnega zagona z $\Delta = 6$, $n = 40$, pri katerem je SAT potreboval 43 minut. Zagon je tekel, še preden smo dodali pogoj iz razdelka~\ref{sec:izracun}. Barvanje je SAT našel tudi tu.} Plezanje se ni obneslo: grafi, ki jih je našlo, so bili za ohlajanje lažji od skoraj regularnih, verjetno tudi zato, ker so imeli le 16 vozlišč.
+
+\subsection{Grafi, ki dosežejo mejo}
+\label{sec:meja}
+
+Ostane vprašanje, katerim grafom $2\Delta - 2$ barv ni dovolj. Slika~\ref{fig:delez-log} prikazuje delež takih grafov za vse $\Delta$ hkrati, zato je navpična os logaritemska. Vidimo, da je z vsakim naslednjim $\Delta$ takih grafov približno za red velikosti manj.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[replines, xmin=3.6, xmax=18.4, xtick={4,6,...,18},
+    ymode=log, log basis y=10, ymin=0.001, ymax=100,
+    ytick={0.001,0.01,0.1,1,10,100},
+    yticklabels={0{,}001\,\%, 0{,}01\,\%, 0{,}1\,\%, 1\,\%, 10\,\%, 100\,\%},
+    xlabel={število vozlišč $n$}, ylabel={delež grafov na meji}, reverse legend]
+  \addplot[p5, ln] coordinates {(9,0.00631)(10,0.00240)};
+  \addplot[p4, ln] coordinates {(8,0.0814)(9,0.0575)(10,0.0457)};
+  \addplot[p3, ln] coordinates {(6,3.03)(7,1.16)(8,0.90)(9,0.71)(10,0.89)(11,1.21)};
+  \addplot[p2, ln] coordinates {(6,6.25)(7,6.62)(8,6.19)(9,7.67)(10,9.42)(11,11.72)(12,14.60)(13,17.90)};
+  \addplot[p1, ln] coordinates {(4,33.3)(5,25.0)(6,28.0)(7,45.2)(8,43.9)(9,46.7)(10,56.0)(11,59.1)(12,64.1)(13,69.1)(14,73.3)(15,77.0)(16,80.6)(17,83.7)(18,86.3)};
+  \addplot[endpt, p5, mark options={fill=p5}] coordinates {(10,0.00240)};
+  \addplot[endpt, p4, mark options={fill=p4}] coordinates {(10,0.0457)};
+  \addplot[endpt, p3, mark options={fill=p3}] coordinates {(11,1.21)};
+  \addplot[endpt, p2, mark options={fill=p2}] coordinates {(13,17.90)};
+  \addplot[endpt, p1, mark options={fill=p1}] coordinates {(18,86.3)};
+  \legend{$\Delta=7$, $\Delta=6$, $\Delta=5$, $\Delta=4$, $\Delta=3$}
+\end{axis}
+\end{tikzpicture}
+\caption{Delež grafov, ki mejo dosežejo, za vse $\Delta$. Navpična os je logaritemska: vsaka črta mreže je desetkrat večja od prejšnje. Ničelne vrednosti niso prikazane.}
+\label{fig:delez-log}
+\end{figure}
+
+Za večino teh grafov obstaja preprost razlog, ki ga lahko preverimo že s pogledom na stopnje vozlišč.
+
+\begin{trditev}
+Naj ima graf $G$ povezavo $e$, za katero imajo vse njej sosednje povezave obe krajišči stopnje $\Delta$. Potem $G$ nima barvanja z bogatim sosedom z $2\Delta - 2$ barvami.
+\end{trditev}
+
+\begin{dokaz}
+Vsaka povezava $f$, sosednja povezavi $e$, ima $2\Delta - 2$ sosednjih povezav. Če bi bila $f$ bogata, bi skupaj s sosedami potrebovala $2\Delta - 1$ različnih barv. Z $2\Delta - 2$ barvami torej nobena soseda povezave $e$ ni bogata, $e$ pa nima bogate sosednje povezave.
+\end{dokaz}
+
+Pri regularnih grafih pogoj velja za vsako povezavo, zato je trditev posplošitev spodnje meje iz uvoda. Presenetljivo je, kako velik del grafov na meji pojasni (tabela~\ref{tab:lokalni}): pri večjih $n$ med 97 in 99\,\%, z naraščanjem $n$ pa delež še raste. Zaradi velikosti seznamov smo jih pri $\Delta = 3$ in $4$ analizirali do $n = 14$ oziroma $n = 12$.
+
+\begin{table}[!htbp]
+  \caption{Delež grafov na meji, ki jih pojasni trditev, za izbrane $n$.}
+  \label{tab:lokalni}
+  \centering
+  \begin{tabular*}{0.7\textwidth}{@{\extracolsep{\fill}}c c r r@{}}
+    \toprule
+    \thead{$\Delta$} & \thead{$n$} & \thead{grafov na meji} & \thead{pojasnjenih} \\
+    \midrule
+    3 &  8 &       82 & 90{,}2\,\% \\
+    3 & 11 &   3\,266 & 95{,}2\,\% \\
+    3 & 14 & 191\,659 & 98{,}1\,\% \\
+    \addlinespace
+    4 &  8 &      107 & 92{,}5\,\% \\
+    4 & 10 &   8\,252 & 97{,}1\,\% \\
+    4 & 12 & 989\,577 & 99{,}4\,\% \\
+    \addlinespace
+    5 &  9 &      451 & 93{,}3\,\% \\
+    5 & 11 & 251\,714 & 99{,}1\,\% \\
+    \addlinespace
+    6 & 10 &   1\,752 & 98{,}7\,\% \\
+    7 & 10 &      109 & 97{,}2\,\% \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+Trditev hkrati pojasni, zakaj delež pada z $\Delta$. Pogoj zahteva, da imajo vse sosede povezave $e$ obe krajišči največje stopnje. Pri $\Delta = 3$ je to skupina nekaj vozlišč, pri $\Delta = 7$ pa že velik in gost del grafa, ki se le redko pojavi. Razlaga je seveda le hevristična.
+
+Grafov, ki jih trditev ne pojasni, je malo. Za $\Delta = 3$, $4$ in $5$ so najmanjši med njimi $K_4$, $K_{2,2,2}$ in $K_6$, ki jim odstranimo eno povezavo, torej ravno izjemni grafi brez ene povezave (slika~\ref{fig:grafi}).
+
+\begin{figure}[!htbp]
+\centering
+\input{fig_grafi}
+\caption{Levo: graf, ki mejo doseže zaradi trditve. Poudarjena povezava $e$ nima bogate sosede, saj imata obe njeni sosednji povezavi krajišča stopnje 3. Desno: najmanjši grafi na meji, ki jih trditev ne pojasni; pikčasto je odstranjena povezava.}
+\label{fig:grafi}
+\end{figure}

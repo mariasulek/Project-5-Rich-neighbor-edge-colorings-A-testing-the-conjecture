@@ -1,0 +1,12 @@
+\section{Zaključek}
+\label{sec:zakljucek}
+
+Izčrpno smo pregledali 201,5 milijona povezanih neregularnih grafov z $\Delta$ od 3 do 7, hevristično pa še 8,1 milijona večjih grafov z do 100 vozlišči, in vsakega je bilo mogoče pobarvati z bogatim sosedom z $2\Delta - 1$ barvami. Za vse preverjene grafe torej domneva drži.
+
+Opazili smo, da meja $2\Delta - 1$ pri neregularnih grafih ni le teoretična, temveč zelo relevantna v praksi. Pri $\Delta = 3$ jo doseže večina grafov in njihov delež z $n$ še raste, z vsakim naslednjim $\Delta$ pa je takih grafov približno za red velikosti manj. Zelo velik delež jih pojasni preprosta lokalna ovira iz razdelka~\ref{sec:meja}: povezava, katere vse sosede imajo obe krajišči največje stopnje. Grafi na meji so torej večinoma grafi, ki so vsaj na enem mestu lokalno regularni.
+
+Pri računanju se je izkazalo, da je SAT za to vprašanje bistveno hitrejši od celoštevilskega linearnega programa, a pri večjih $\Delta$ potrebuje pomoč v obliki dodatnih, logično odvečnih pogojev. Hevristično iskanje je pokazalo, da so skoraj regularni grafi za lokalno iskanje zelo zahtevni, za SAT pa ne. Ohlajanje je bilo zato predvsem pospešek za lahke primere, odločilno besedo je imel SAT.
+
+\section*{Izjava o uporabi orodij umetne inteligence}
+
+Pri delu smo uporabljali velike jezikovne modele družine Claude (Anthropic), in sicer Opus 5.5 in Sonnet 5.5. Uporabljali smo jih predvsem pri pisanju kode, načrtovanju teoretične podlage in formulaciji SAT in CLP ter pri pripravi poročila (grafi, \LaTeX, preverjanje). Vse oddane izdelke smo sami pregledali in preverili, za vsebino poročila pa v celoti odgovarjamo avtorji.
